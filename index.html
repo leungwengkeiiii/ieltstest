@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>雅思模考计分表</title>
+<style>
+* {
+    box-sizing: border-box;
+    font-family: "Segoe UI",Microsoft Yahei,sans-serif;
+}
+body{
+    max-width: 1200px;
+    margin: 32px auto;
+    padding: 0 24px;
+    background: #ffffff;
+}
+h2{
+    text-align: center;
+    color:#222;
+}
+.button-area{
+    margin:20px 0;
+    display:flex;
+    gap:16px;
+}
+button{
+    padding: 10px 22px;
+    font-size:16px;
+    border-radius:5px;
+    border:none;
+    cursor:pointer;
+}
+#clearAll{
+    background-color:#d63031;
+    color:white;
+}
+#countResult{
+    background-color:#0984e3;
+    color:white;
+}
+table{
+    border-collapse: collapse;
+    width:100%;
+    margin-bottom:24px;
+}
+td{
+    border:1px solid #666666;
+    padding:6px;
+    height:52px;
+}
+.ans-row{
+    display:flex;
+    gap:6px;
+    align-items:center;
+}
+td input{
+    flex:1;
+    height:40px;
+    border:0;
+    outline:none;
+    font-size:17px;
+    text-align:center;
+}
+.mark-btn{
+    width:32px;
+    height:32px;
+    padding:0;
+    font-size:16px;
+}
+.mark-right{
+    background:#32c863;
+    color:white;
+}
+.mark-wrong{
+    background:#ff5959;
+    color:white;
+}
+.result-panel{
+    padding:16px;
+    background:#eef6ff;
+    border-radius:6px;
+    font-size:18px;
+    margin-bottom:20px;
+}
+.score-panel{
+    border:1px solid #bbb;
+    padding:16px;
+    background:#f7f9fc;
+}
+</style>
+</head>
+<body>
+<h2>雅思听力/阅读答题表格（1～40题）</h2>
+<div class="button-area">
+    <button id="clearAll">一键清空全部</button>
+    <button id="countResult">📊 统计答对题目 & 分数</button>
+</div>
+
+<table id="answerTable">
+    <tbody>
+    </tbody>
+</table>
+
+<div class="result-panel" id="resultBox"></div>
+
+<div class="score-panel">
+    <h3>📘雅思原始题数 → 分数对照表（听力/学术阅读）</h3>
+    <p>≥39 → 9.0｜37～38 → 8.5｜35～36 → 8.0｜33～34 → 7.5</p >
+    <p>30～32 → 7.0｜27～29 → 6.5｜23～26 → 6.0｜19～22 → 5.5</p >
+    <p>15～18 → 5.0｜13～14 → 4.5｜10～12 → 4.0</p >
+</div>
+
+<script>
+const tableBody = document.querySelector("#answerTable tbody");
+let html = "";
+const totalRow = 10;
+const totalCol = 4;
+
+for(let row = 0; row < totalRow; row++){
+    html += "<tr>";
+    for(let col = 0; col < totalCol; col++){
+        let questionNo = row + 1 + (col * 10);
+        html += `
+        <td>
+            <div class="ans-row">
+                <input type="text" placeholder="${questionNo}" class="ans-box" data-q="${questionNo}">
+                <button class="mark-btn mark-right" data-tag="ok">✓</button>
+                <button class="mark-btn mark-wrong" data-tag="no">✗</button>
+            </div>
+        </td>
+        `;
+    }
+    html += "</tr>";
+}
+tableBody.innerHTML = html;
+
+let markStatus = {};
+
+document.querySelectorAll(".mark-btn").forEach(btn=>{
+    btn.onclick = function(){
+        const inputBox = this.parentElement.querySelector(".ans-box");
+        const qid = inputBox.dataset.q;
+        const tag = this.dataset.tag;
+        markStatus[qid] = tag;
+
+        inputBox.style.background = "";
+        if(tag === "ok"){
+            inputBox.style.background = "#c8f7c8";
+        }else{
+            inputBox.style.background = "#ffdddd";
+        }
+    }
+})
+
+function rawToBand(raw){
+    if(raw >=39) return "9.0";
+    if(raw >=37) return "8.5";
+    if(raw >=35) return "8.0";
+    if(raw >=33) return "7.5";
+    if(raw >=30) return "7.0";
+    if(raw >=27) return "6.5";
+    if(raw >=23) return "6.0";
+    if(raw >=19) return "5.5";
+    if(raw >=15) return "5.0";
+    if(raw >=13) return "4.5";
+    if(raw >=10) return "4.0";
+    return "3.0";
+}
+
+document.querySelector("#countResult").onclick = function(){
+    let correct = 0;
+    Object.values(markStatus).forEach(status=>{
+        if(status === "ok") correct++;
+    })
+    const band = rawToBand(correct);
+    document.querySelector("#resultBox").innerHTML =
+    `✅ 答对题目：${correct}/40<br>📝 对应雅思分数：${band}`;
+}
+
+document.querySelector("#clearAll").onclick = function(){
+    document.querySelectorAll(".ans-box").forEach(inp=>{
+        inp.value = "";
+        inp.style.background = "";
+    })
+    markStatus = {};
+    document.querySelector("#resultBox").innerHTML = "";
+}
+</script>
+</body>
+</html>
